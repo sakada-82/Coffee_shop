@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Late Coffee - Ultimate POS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FBF9F6; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #E6DCD3; border-radius: 10px; }
+        .active-category { background-color: #362214 !important; color: white !important; border-color: #362214 !important; }
+    </style>
+</head>
+<body class="flex h-screen w-full overflow-hidden select-none text-[#362214]">
+
+    <div class="w-24 bg-white flex flex-col items-center py-8 justify-between flex-shrink-0 border-r border-[#EDE4DA]">
+        <div class="flex flex-col items-center gap-10 w-full">
+            
+            <div class="w-16 h-16 bg-[#362214] rounded-2xl flex flex-col items-center justify-center text-white shadow-xl shadow-[#362214]/20 group cursor-pointer relative overflow-hidden">
+                <div class="absolute -top-1 -right-1 w-6 h-6 bg-[#D4B996] rounded-full blur-sm opacity-50"></div>
+                <span class="text-2xl font-black tracking-tighter group-hover:scale-110 transition duration-300 text-[#FBF9F6]">L</span>
+                <span class="text-[7px] font-bold tracking-widest uppercase -mt-0.5 text-[#D4B996]">LATE</span>
+            </div>
+            
+            <div class="flex flex-col items-center gap-5 w-full px-2">
+                <a href="/" class="w-12 h-12 flex items-center justify-center rounded-2xl bg-[#362214]/10 text-[#362214] transition"><i class="fa-solid fa-mug-hot text-xl"></i></a>
+                <a href="/dashboard/" class="w-12 h-12 flex items-center justify-center rounded-2xl text-gray-400 hover:bg-gray-50 hover:text-[#362214] transition"><i class="fa-solid fa-chart-pie text-xl"></i></a>
+                <a href="/menu/add/" class="w-12 h-12 flex items-center justify-center rounded-2xl text-gray-400 hover:bg-gray-50 hover:text-[#362214] transition"><i class="fa-solid fa-cubes text-xl"></i></a>
+                <a href="#" class="w-12 h-12 flex items-center justify-center rounded-2xl text-gray-400 hover:bg-gray-50 hover:text-[#362214] transition"><i class="fa-solid fa-sliders text-xl"></i></a>
+            </div>
+        </div>
+        <button class="w-12 h-12 flex items-center justify-center rounded-2xl text-gray-400 hover:bg-rose-50 hover:text-rose-500 transition">
+            <i class="fa-solid fa-arrow-right-from-bracket text-xl"></i>
+        </button>
+    </div>
+
+    <div class="flex-1 flex flex-col h-full p-8 overflow-hidden">
+        
+        <div class="flex justify-between items-center mb-8 flex-shrink-0">
+            <div>
+                <h1 class="text-2xl font-black tracking-tight text-[#22150C]">Late Coffee Menu</h1>
+                <p class="text-xs text-gray-400 mt-0.5">Premium Experience • POS Terminal</p>
+            </div>
+            <div class="relative w-96">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-gray-400 text-sm"></i>
+                <input type="text" id="search-input" placeholder="ស្វែងរកភេសជ្ជៈ ឬនំ..." class="w-full pl-11 pr-4 py-3 bg-white border border-[#EDE4DA] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#362214] text-sm shadow-sm">
+            </div>
+        </div>
+
+        <div class="flex gap-3 mb-8 overflow-x-auto pb-1 flex-shrink-0">
+            <button class="category-btn active-category px-6 py-3 bg-white border border-[#EDE4DA] text-gray-600 text-xs font-bold rounded-2xl shadow-sm flex flex-col items-center gap-1.5 min-w-[85px] transition" data-category="all">
+                <i class="fa-solid fa-border-all text-base"></i> All Menu
+            </button>
+            {% for cat in categories %}
+            <button class="category-btn px-6 py-3 bg-white border border-[#EDE4DA] text-gray-600 text-xs font-bold rounded-2xl shadow-sm flex flex-col items-center gap-1.5 min-w-[85px] hover:border-[#362214] transition" data-category="{{ cat.id }}">
+                <i class="fa-solid fa-coffee text-base text-[#D4B996]"></i> {{ cat.name }}
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="flex-1 overflow-y-auto pr-1">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 pb-8">
+                {% for menu in menus %}
+                <div id="menu-card-{{ menu.id }}" class="menu-item-card bg-white rounded-3xl p-5 border border-[#EDE4DA] shadow-sm flex flex-col justify-between group hover:shadow-md transition duration-300 relative" data-name="{{ menu.name|lower }}" data-cat-id="{{ menu.category.id }}">
+                    
+                    <button onclick="deleteMenuFromSystem('{{ menu.id }}', '{{ menu.name|escapejs }}')" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-gray-300 hover:text-red-500 bg-gray-50 hover:bg-red-50 rounded-xl transition z-10 opacity-0 group-hover:opacity-100 shadow-sm border border-gray-100">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+
+                    <div class="flex gap-4 mb-4">
+                        <div class="w-28 h-28 bg-[#FBF9F6] rounded-2xl overflow-hidden flex-shrink-0 border border-gray-100">
+                            {% if menu.image %}
+                            <img src="{{ menu.image.url }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            {% else %}
+                            <div class="w-full h-full flex items-center justify-center text-gray-300"><i class="fa-solid fa-mug-hot text-3xl"></i></div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-1 py-1">
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-[#D4B996] bg-[#D4B996]/10 px-2 py-0.5 rounded-md">Best Seller</span>
+                            <h3 class="font-bold text-[#22150C] text-base mt-1 mb-1 line-clamp-1">${{ menu.name }}</h3>
+                            <span class="text-[#362214] font-black text-xl">${{ menu.price }}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 bg-[#FBF9F6] p-3 rounded-2xl border border-[#EDE4DA] mb-4 text-[11px] font-bold">
+                        <div>
+                            <span class="text-gray-400 block mb-1 text-[9px] uppercase tracking-wider">Size</span>
+                            <div class="flex gap-1">
+                                <button class="w-6 h-6 rounded-full bg-white border border-gray-200 text-gray-700 flex items-center justify-center">S</button>
+                                <button class="w-6 h-6 rounded-full bg-[#362214] text-white flex items-center justify-center shadow-sm">M</button>
+                                <button class="w-6 h-6 rounded-full bg-white border border-gray-200 text-gray-700 flex items-center justify-center">L</button>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block mb-1 text-[9px] uppercase tracking-wider">Sweetness</span>
+                            <div class="flex gap-1">
+                                <button class="px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-500">50%</button>
+                                <button class="px-1.5 py-0.5 rounded bg-[#362214] text-white">100%</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="addToCart('{{ menu.id }}', '{{ menu.name }}', '{{ menu.price }}')" class="w-full bg-[#362214] hover:bg-[#22150C] text-white py-3.5 rounded-xl text-xs font-bold transition duration-150 shadow-md shadow-[#362214]/10 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-plus text-[10px]"></i> Add to Billing
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="w-[380px] bg-white border-l border-[#EDE4DA] h-full flex flex-col justify-between p-6 shadow-xl flex-shrink-0">
+        <div class="flex flex-col h-[70vh]">
+            
+            <div class="flex justify-between items-center mb-6 flex-shrink-0">
+                <div>
+                    <h3 class="font-black text-[#22150C] text-xl">Bills</h3>
+                    <p class="text-[11px] text-gray-400">Order #23758</p>
+                </div>
+                <div class="flex items-center gap-2.5 bg-[#FBF9F6] border border-[#EDE4DA] px-3 py-1.5 rounded-xl">
+                    <div class="w-7 h-7 bg-[#D4B996] text-[#362214] rounded-full flex items-center justify-center text-xs font-bold">👩‍🍳</div>
+                    <div class="text-left"><p class="text-[9px] font-bold text-gray-400 leading-none">Cashier</p><p class="text-xs font-bold text-[#22150C] mt-0.5">Sreypich</p></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mb-4 flex-shrink-0 text-xs font-bold">
+                <input type="text" id="cust_name" value="General Customer" class="w-full bg-[#FBF9F6] border border-[#EDE4DA] rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#362214]">
+                <input type="text" id="table_num" value="Table 01" class="w-full bg-[#FBF9F6] border border-[#EDE4DA] rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#362214]">
+            </div>
+
+            <div id="cart-list" class="flex-1 overflow-y-auto space-y-3 pr-1">
+                <div id="empty-msg" class="text-center py-24 text-gray-400">
+                    <i class="fa-solid fa-basket-shopping text-3xl text-gray-200 mb-2"></i>
+                    <p class="text-xs font-medium">មិនទាន់មានទំនិញក្នុងកន្ត្រកទេ។</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-[#EDE4DA] pt-4 bg-white flex-shrink-0">
+            <div class="space-y-2 mb-4 text-xs font-semibold text-gray-500">
+                <div class="flex justify-between"><span>Subtotal</span><span id="subtotal" class="text-[#22150C] font-bold">$0.00</span></div>
+                <div class="flex justify-between"><span>Tax (10%)</span><span id="vat" class="text-[#22150C] font-bold">$0.00</span></div>
+                <div class="flex justify-between text-[#22150C] font-black text-base border-t border-dashed border-[#EDE4DA] pt-3 mt-2">
+                    <span>Total Bill</span><span id="total" class="text-[#362214] text-lg">$0.00</span>
+                </div>
+            </div>
+
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Payment Mode</p>
+            <div class="grid grid-cols-3 gap-2 mb-4 text-[10px] font-bold text-gray-500">
+                <button class="py-2.5 border border-[#362214] bg-[#362214]/5 text-[#362214] rounded-xl flex flex-col items-center gap-1"><i class="fa-solid fa-money-bill-wave"></i> Cash</button>
+                <button class="py-2.5 border border-gray-200 rounded-xl flex flex-col items-center gap-1"><i class="fa-solid fa-credit-card"></i> Card</button>
+                <button class="py-2.5 border border-gray-200 rounded-xl flex flex-col items-center gap-1"><i class="fa-solid fa-qrcode"></i> ABA PAY</button>
+            </div>
+
+            <button onclick="checkout()" class="w-full bg-[#362214] hover:bg-[#22150C] text-white py-3.5 rounded-xl font-bold transition duration-150 shadow-md text-xs tracking-wide">
+                Print Bills
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let cart = [];
+    let currentCategory = 'all';
+
+    function addToCart(id, name, price) {
+        let msg = document.getElementById('empty-msg');
+        if(msg) msg.style.display = 'none';
+        let item = cart.find(i => i.id === id);
+        if (item) { 
+            item.quantity++; 
+        } else { 
+            cart.push({ id, name, price: parseFloat(price), quantity: 1 }); 
+        }
+        renderCart();
+    }
+
+    function changeQty(id, amount) {
+        let item = cart.find(i => i.id === id);
+        if (item) { 
+            item.quantity += amount; 
+            if (item.quantity <= 0) cart = cart.filter(i => i.id !== id); 
+        }
+        renderCart();
+    }
+
+    function deleteItem(id) {
+        cart = cart.filter(item => item.id !== id);
+        renderCart();
+    }
+
+    function renderCart() {
+        let container = document.getElementById('cart-list');
+        if (cart.length === 0) {
+            container.innerHTML = `<div id="empty-msg" class="text-center py-24 text-gray-400"><i class="fa-solid fa-basket-shopping text-3xl text-gray-200 mb-2"></i><p class="text-xs font-medium">មិនទាន់មានទំនិញក្នុងកន្ត្រកទេ។</p></div>`;
+            document.getElementById('subtotal').innerText = '$0.00';
+            document.getElementById('vat').innerText = '$0.00';
+            document.getElementById('total').innerText = '$0.00';
+            return;
+        }
+        container.innerHTML = '';
+        let subtotal = 0;
+        cart.forEach(item => {
+            subtotal += item.price * item.quantity;
+            container.innerHTML += `
+                <div class="flex justify-between items-center bg-[#FBF9F6] p-3 rounded-2xl border border-[#EDE4DA] gap-2">
+                    <div class="flex-1 min-w-0 pr-1">
+                        <h6 class="font-bold text-[#22150C] text-xs truncate mb-0.5">${item.name}</h6>
+                        <span class="text-[10px] text-gray-400 font-bold">$${item.price} x ${item.quantity}</span>
+                    </div>
+                    <div class="flex items-center gap-1 bg-white rounded-xl border border-gray-200 p-0.5 flex-shrink-0">
+                        <button onclick="changeQty('${item.id}', -1)" class="w-5 h-5 flex items-center justify-center text-xs text-gray-500 hover:bg-gray-100 rounded font-bold">-</button>
+                        <span class="w-4 text-center text-xs font-extrabold text-[#22150C]">${item.quantity}</span>
+                        <button onclick="changeQty('${item.id}', 1)" class="w-5 h-5 flex items-center justify-center text-xs text-gray-500 hover:bg-gray-100 rounded font-bold">+</button>
+                    </div>
+                    <button onclick="deleteItem('${item.id}')" class="w-7 h-7 flex items-center justify-center text-red-500 hover:text-red-700 hover:bg-red-50 rounded-xl transition flex-shrink-0">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>`;
+        });
+        let vat = subtotal * 0.10;
+        document.getElementById('subtotal').innerText = `$${subtotal.toFixed(2)}`;
+        document.getElementById('vat').innerText = `$${vat.toFixed(2)}`;
+        document.getElementById('total').innerText = `$${(subtotal + vat).toFixed(2)}`;
+    }
+
+    // 🎯 មុខងារថ្មី៖ លុបកាហ្វេចេញពីប្រព័ន្ធម៉ឺនុយ (Database) រួចលាក់ Card នោះភ្លាមៗ
+    function deleteMenuFromSystem(menuId, menuName) {
+        if (confirm(`តើបងពិតជាចង់លុបភេសជ្ជៈ "${menuName}" ចេញពីម៉ឺនុយប្រព័ន្ធមែនទេ?`)) {
+            // ផ្ញើ Request ទៅកាន់ Django Backend ដើម្បីលុបចេញពី Database (ត្រូវប្រាកដថាបងមាន URL នេះ ឬអាចបង្កើត views សម្រាប់លុប)
+            fetch(`/menu/delete/${menuId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(res => {
+                // បើសិនជាលុបជោគជ័យ ឱ្យលាក់ Card នោះនៅលើអេក្រង់ភ្លាមៗ
+                const card = document.getElementById(`menu-card-${menuId}`);
+                if (card) {
+                    card.style.opacity = '0';
+                    setTimeout(() => { card.remove(); }, 300);
+                }
+                // លុបវាចេញពីកន្ត្រកថែមទៀត បើមានទំនិញហ្នឹងនៅក្នុងកន្ត្រកស្រាប់
+                deleteItem(menuId);
+            })
+            .catch(err => {
+                alert('មានបញ្ហាក្នុងការលុប! សូមពិនិត្យមើល URL backend សិនបង។');
+            });
+        }
+    }
+
+    function filterMenu() {
+        const searchInput = document.getElementById('search-input');
+        const keyword = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const cards = document.querySelectorAll('.menu-item-card');
+
+        cards.forEach(card => {
+            const name = card.getAttribute('data-name');
+            const catId = card.getAttribute('data-cat-id');
+            const matchCategory = (currentCategory === 'all' || catId === currentCategory);
+            const matchSearch = name.includes(keyword);
+
+            if (matchCategory && matchSearch) {
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) { searchInput.addEventListener('input', filterMenu); }
+
+        const catButtons = document.querySelectorAll('.category-btn');
+        catButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                catButtons.forEach(b => b.classList.remove('active-category'));
+                this.classList.add('active-category');
+                currentCategory = this.getAttribute('data-category');
+                filterMenu();
+            });
+        });
+    });
+
+    function checkout() {
+        if (cart.length === 0) return alert('សូមជ្រើសរើសមុខទំនិញ!');
+        fetch('/place-order/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({ customer_name: document.getElementById('cust_name').value, table_number: document.getElementById('table_num').value, cart: cart })
+        }).then(res => res.json()).then(data => { 
+            if (data.success) window.location.href = `/invoice/${data.order_id}/`; 
+        });
+    }
+</script>
+</body>
+</html>

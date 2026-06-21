@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Add New Coffee{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow rounded-3">
+            <div class="card-header card-coffee-header py-3">
+                <h4 class="mb-0 fw-bold text-center">➕ បន្ថែមមុខកាហ្វេថ្មី</h4>
+            </div>
+            <div class="card-body p-4 bg-white">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-coffee">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-coffee py-2 fw-bold">💾 រក្សាទុកទិន្នន័យ</button>
+                        <a href="{% url 'coffee_list' %}" class="btn btn-light py-2">បោះបង់</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
